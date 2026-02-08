@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine 💖</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Container */
+        .container {
+            padding: 20px;
+        }
+
+        h1 {
+            color: white;
+            font-size: clamp(26px, 6vw, 40px);
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        button {
+            padding: 14px 28px;
+            font-size: 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        #yesBtn {
+            background: #ff1e56;
+            color: white;
+        }
+
+        #noBtn {
+            background: #444;
+            color: white;
+            position: relative;
+        }
+
+        /* Sad teddy */
+        #teddy {
+            display: none;
+            margin-top: 20px;
+            font-size: 80px;
+        }
+
+        #teddy p {
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Note popup */
+        #note {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .note-box {
+            background: #fff5e6;
+            padding: 25px;
+            border-radius: 15px;
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(18px, 5vw, 26px);
+            color: #b30000;
+            max-width: 500px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Typing cursor */
+        .cursor {
+            border-right: 2px solid;
+            animation: blink 0.7s infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+
+        /* Balloons */
+        .balloon {
+            position: absolute;
+            bottom: -160px;
+            width: 110px;
+            height: 140px;
+            border-radius: 50%;
+            color: white;
+            font-size: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 6s linear forwards;
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            width: 2px;
+            height: 40px;
+            background: white;
+        }
+
+        @keyframes float {
+            to {
+                bottom: 110%;
+            }
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: absolute;
+            color: pink;
+            font-size: 18px;
+            animation: rise 5s linear infinite;
+        }
+
+        @keyframes rise {
+            from {
+                bottom: -20px;
+                opacity: 1;
+            }
+
+            to {
+                bottom: 100%;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Will you be my Valentine? 💘</h1>
+        <button id="yesBtn">Yes 💖</button>
+        <button id="noBtn">No 💔</button>
+
+        <div id="teddy">
+            🧸
+            <p>You made the teddy sad 💔</p>
+        </div>
+    </div>
+
+    <!-- Note -->
+    <div id="note">
+        <div class="note-box">
+            <span id="typedText"></span><span class="cursor"></span>
+        </div>
+    </div>
+
+    <!-- Music -->
+    <audio id="music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3">
+    </audio>
+
+    <script>
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const teddy = document.getElementById("teddy");
+        const note = document.getElementById("note");
+        const typedText = document.getElementById("typedText");
+        const music = document.getElementById("music");
+
+        const message = "Dear Koyel,\n\nI always wanted to say you something which I couldn’t, but today I wanna let you know that 💌";
+
+        let i = 0;
+
+        // NO button runs away
+        noBtn.addEventListener("mouseover", moveNo);
+        noBtn.addEventListener("click", moveNo);
+
+        function moveNo() {
+            teddy.style.display = "block";
+            const x = Math.random() * (window.innerWidth - 120);
+            const y = Math.random() * (window.innerHeight - 120);
+            noBtn.style.position = "absolute";
+            noBtn.style.left = x + "px";
+            noBtn.style.top = y + "px";
+        }
+
+        // YES click
+        yesBtn.onclick = () => {
+            music.play();
+            note.style.display = "flex";
+            typeWriter();
+
+            setTimeout(() => {
+                note.style.display = "none";
+                showBalloons();
+            }, 6000);
+        };
+
+        // Typing animation
+        function typeWriter() {
+            if (i < message.length) {
+                typedText.innerHTML += message.charAt(i).replace("\n", "<br>");
+                i++;
+                setTimeout(typeWriter, 60);
+            }
+        }
+
+        // Balloons
+        function showBalloons() {
+            createBalloon("I", "#ff4d6d", 30);
+            setTimeout(() => createBalloon("LOVE", "#ff85a1", 50), 1200);
+            setTimeout(() => createBalloon("YOU", "#ff1e56", 70), 2400);
+        }
+
+        function createBalloon(text, color, left) {
+            const b = document.createElement("div");
+            b.className = "balloon";
+            b.innerText = text;
+            b.style.background = color;
+            b.style.left = left + "%";
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 6000);
+        }
+
+        // Floating hearts
+        setInterval(() => {
+            const heart = document.createElement("div");
+            heart.className = "heart";
+            heart.innerText = "💖";
+            heart.style.left = Math.random() * 100 + "%";
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }, 500);
+    </script>
+
+</body>
+
+</html>
